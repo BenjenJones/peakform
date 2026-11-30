@@ -1,3 +1,4 @@
+import { IconRefresh } from "@tabler/icons-react";
 import { useEffect, useRef, useState } from "react";
 import { api, type Me, type ReviewNotice, send } from "./api";
 import { detectLang, errorText, I18nProvider, type Key, useI18n } from "./i18n";
@@ -13,7 +14,7 @@ import { Health } from "./pages/Health";
 import { Recovery } from "./pages/Recovery";
 import { Training } from "./pages/Training";
 import { clearPrefs, loadPrefs, prefGet, prefSet, startTab, TABS } from "./prefs";
-import { HeaderMenu } from "./HeaderMenu";
+import { HeaderMenu, TabsMenu } from "./HeaderMenu";
 import { loadTheme } from "./theme";
 
 // Hash routing: no server-side route knowledge needed behind the ingress proxy.
@@ -128,6 +129,7 @@ function Dashboard({ me, reloadMe }: { me: Me; reloadMe: () => void }) {
             </a>
           ))}
         </nav>
+        <TabsMenu tabs={TABS.filter((id) => id !== "account")} active={active} />
         <div className="controls">
           <select value={range} onChange={(e) => setRangePersist(Number(e.target.value))} aria-label={t("range.label")}>
             {RANGES.map((d) => (
@@ -215,9 +217,16 @@ function SyncChip({ status, refresh }: { status: Status | null; refresh: () => P
         <span className={busy ? "dot pulse" : "dot"} style={{ background: color }} />
         <span className="chip-text">{text}</span>
       </span>
-      <button className="btn" disabled={busy || !status.configured} aria-busy={busy} onClick={start}>
-        {busy && <span className="spinner" aria-hidden />}
-        {busy ? t("sync.busy") : t("sync.now")}
+      <button
+        className="btn sync-btn"
+        disabled={busy || !status.configured}
+        aria-busy={busy}
+        aria-label={busy ? t("sync.busy") : t("sync.now")}
+        title={busy ? t("sync.busy") : t("sync.now")}
+        onClick={start}
+      >
+        {busy ? <span className="spinner" aria-hidden /> : <IconRefresh className="sync-icon" size={16} stroke={1.75} aria-hidden />}
+        <span className="btn-text">{busy ? t("sync.busy") : t("sync.now")}</span>
       </button>
     </>
   );

@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.18.3 – Top bar fits on phones
+
+### Changed
+
+- **On phones and narrow windows, the tabs sit in a menu** next to the logo. The button shows the
+  page you're on and opens the list of all pages, so the whole top bar fits on one line.
+
+### Fixed
+
+- **On phones, the avatar dropped onto a third line** below the tabs and the controls. It now
+  stays pinned at the top right. To make room, the sync status shows only its colored dot and the
+  sync button only its icon; the full texts are in their tooltips.
+
 ## 0.18.2 – Light or dark, your choice
 
 ### Added
