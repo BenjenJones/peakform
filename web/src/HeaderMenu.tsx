@@ -1,5 +1,5 @@
-import { IconDeviceDesktop, IconLogout, IconMoon, IconSun, IconUser } from "@tabler/icons-react";
-import { useEffect, useRef, useState } from "react";
+import { IconChevronDown, IconDeviceDesktop, IconLogout, IconMenu2, IconMoon, IconSun, IconUser } from "@tabler/icons-react";
+import { type RefObject, useEffect, useRef, useState } from "react";
 import { type Me, send } from "./api";
 import { type Key, type Lang, useI18n } from "./i18n";
 import { loadTheme, setTheme, THEMES, type ThemePref } from "./theme";
@@ -31,6 +31,63 @@ export function Avatar({ me, size = 28 }: { me: Me; size?: number }) {
   );
 }
 
+/** Closes an open menu on a click or tap outside and on Escape, like a native menu. */
+function useDismiss(open: boolean, box: RefObject<HTMLElement | null>, close: () => void) {
+  useEffect(() => {
+    if (!open) return;
+    const down = (e: PointerEvent) => !box.current?.contains(e.target as Node) && close();
+    const key = (e: KeyboardEvent) => e.key === "Escape" && close();
+    addEventListener("pointerdown", down);
+    addEventListener("keydown", key);
+    return () => {
+      removeEventListener("pointerdown", down);
+      removeEventListener("keydown", key);
+    };
+  }, [open, box, close]);
+}
+
+/**
+ * The tabs as a flyout for narrow screens, where the tab row would take a line of its own. The
+ * button names the open tab; CSS shows either this or the tab row (nav.tabs).
+ */
+export function TabsMenu({ tabs, active }: { tabs: readonly string[]; active: string }) {
+  const { t } = useI18n();
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  useDismiss(open, box, () => setOpen(false));
+  return (
+    <div className="menu tabs-menu" ref={box}>
+      <button
+        type="button"
+        className="btn tabs-menu-btn"
+        aria-label={t("tabs.label")}
+        aria-expanded={open}
+        aria-haspopup="true"
+        onClick={() => setOpen((o) => !o)}
+      >
+        <IconMenu2 size={16} stroke={1.75} aria-hidden />
+        <span className="tabs-menu-text">{t(`tab.${active}` as Key)}</span>
+        <IconChevronDown size={14} stroke={1.75} aria-hidden />
+      </button>
+      {open && (
+        <nav className="menu-panel tabs-panel" aria-label={t("tabs.label")}>
+          {tabs.map((id) => (
+            <a
+              key={id}
+              href={`#/${id}`}
+              className={id === active ? "menu-link active" : "menu-link"}
+              aria-current={id === active ? "page" : undefined}
+              onClick={() => setOpen(false)}
+            >
+              {t(`tab.${id}` as Key)}
+            </a>
+          ))}
+        </nav>
+      )}
+    </div>
+  );
+}
+
 /**
  * The signed-in user as an avatar; opens account, language, theme and sign out. Keeps settings
  * that rarely change out of the top bar.
@@ -42,18 +99,7 @@ export function HeaderMenu({ me, active, onSignedOut }: { me: Me; active: boolea
   const box = useRef<HTMLDivElement>(null);
   const name = me.displayName ?? me.username;
 
-  // Closes on a click or tap outside and on Escape, like a native menu.
-  useEffect(() => {
-    if (!open) return;
-    const down = (e: PointerEvent) => !box.current?.contains(e.target as Node) && setOpen(false);
-    const key = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
-    addEventListener("pointerdown", down);
-    addEventListener("keydown", key);
-    return () => {
-      removeEventListener("pointerdown", down);
-      removeEventListener("keydown", key);
-    };
-  }, [open]);
+  useDismiss(open, box, () => setOpen(false));
 
   return (
     <div className="menu" ref={box}>
